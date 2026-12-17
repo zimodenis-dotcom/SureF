@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SureFix Invoice &amp; Pay</title>
+  <meta name="apple-mobile-web-app-title" content="SureFix" />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --zelle: #6d1ed4;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0 0 110px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .brand-title { font-weight: 800; font-size: 17px; letter-spacing: -0.3px; }
+    .brand-sub { font-size: 11px; color: #94a3b8; }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #334155;
+      color: #fde047;
+    }
+    .status-pill.ready { background: #14532d; color: #86efac; }
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 56px;
+      z-index: 40;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 6px;
+      border: none;
+      background: none;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .container { max-width: 600px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .row { display: flex; gap: 8px; margin-bottom: 8px; width: 100%; }
+    .row > * { min-width: 0; }
+    .col { flex: 1; min-width: 0; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 10px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      font-family: inherit;
+    }
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      text-align: left;
+      min-height: 41px;
+      line-height: 1.25;
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .preset-btn {
+      background: #eff6ff;
+      color: var(--accent-dark);
+      border: 1px solid #bfdbfe;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .line-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .line-item-top { display: flex; gap: 6px; margin-bottom: 8px; }
+    .line-item-bottom { display: flex; gap: 8px; align-items: center; }
+    .tax-check {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      background: #fff;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .tax-check input { width: 16px; height: 16px; margin: 0; }
+    .del-btn {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: var(--text); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-zelle { background: var(--zelle); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .st-btn {
+      padding: 10px 8px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .st-btn.active-due { background: var(--warn-bg); border-color: var(--warn); color: #92400e; }
+    .st-btn.active-paid { background: var(--success-bg); border-color: var(--success); color: #14532d; }
+    .totals-box { background: #f8fafc; border-radius: 10px; padding: 12px; border: 1px solid var(--border); }
+    .tot-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; color: var(--muted); }
+    .tot-grand {
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary);
+      border-top: 1px solid #cbd5e1;
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+    .badge-due { background: var(--warn-bg); color: #92400e; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+    .badge-paid { background: var(--success-bg); color: #14532d; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 800; }
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 8px;
+      z-index: 60;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+    }
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      white-space: nowrap;
+    }
+    .hidden { display: none !important; }
+    .hist-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+    .qr-preview { max-width: 140px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; display: block; }
+    .qr-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .qr-modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+    }
+    .qr-modal-box img {
+      max-width: 100%;
+      width: 240px;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 12px auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="brand-title">SureFix Home Services</div>
+    <div class="brand-sub">Northern California | Appliance Repair</div>
+  </div>
+  <div id="sysStatus" class="status-pill">Loading...</div>
+</header>
+
+<div id="toast" class="toast"></div>
+
+<div id="zelleModal" class="qr-modal hidden" onclick="closeZelleQr()">
+  <div class="qr-modal-box" onclick="event.stopPropagation()">
+    <div style="font-weight:900;font-size:18px;color:var(--zelle);">Scan to Pay with Zelle</div>
+    <div id="zelleModalAmt" style="font-weight:800;font-size:22px;color:var(--primary);margin-top:4px;">$0.00</div>
+    <div id="zelleModalInfo" style="font-size:13px;color:var(--muted);margin-top:4px;"></div>
+    <img id="zelleModalImg" alt="Zelle QR Code" class="hidden" />
+    <div id="zelleModalEmpty" style="font-size:13px;color:var(--danger);margin:14px 0;">
+      QR code not uploaded yet.<br/>Go to <b>Settings</b> tab to upload your Zelle QR image.
+    </div>
+    <button type="button" class="btn btn-dark" onclick="closeZelleQr()" style="margin-top:10px;">Close</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button type="button" class="tab-btn active" id="tabInvBtn" onclick="switchTab('invoice')">Invoice</button>
+  <button type="button" class="tab-btn" id="tabHistBtn" onclick="switchTab('history')">History (<span id="histCount">0</span>)</button>
+  <button type="button" class="tab-btn" id="tabSetBtn" onclick="switchTab('settings')">Settings</button>
+</div>
+
+<div class="container">
+  <div id="viewInvoice">
+    <div class="card">
+      <div class="card-title">
+        <span>Invoice Details</span>
+        <button type="button" onclick="newInvoice()" style="background:none;border:none;color:var(--accent);font-weight:800;font-size:12px;cursor:pointer;">+ New Invoice</button>
+      </div>
+      <div class="row">
+        <div class="col">
+          <label>Invoice #</label>
+          <input type="text" id="invNumber" oninput="updateLive()" />
+        </div>
+        <div class="col">
+          <label>Date</label>
+          <input type="date" id="invDate" oninput="updateLive()" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <label>Customer Name</label>
+          <input type="text" id="custName" placeholder="e.g. Sarah Jenkins" oninput="updateLive()" />
+        </div>
+        <div class="col">
+          <label>Customer Phone (SMS)</label>
+          <input type="tel" id="custPhone" placeholder="916-555-0199" oninput="updateLive()" />
+        </div>
+      </div>
+      <div>
+        <label>Service Address</label>
+        <input type="text" id="custAddress" placeholder="e.g. 123 Main St, Sacramento, CA" oninput="updateLive()" />
+      </div>
+      <div style="margin-top:8px;">
+        <label>Appliance Model #</label>
+        <input type="text" id="applianceModel" placeholder="e.g. Samsung RF28R7351SR / Serial #" oninput="updateLive()" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Work &amp; Parts</span>
+        <span>CA Tax: 7.85% (Parts)</span>
+      </div>
+      <div class="presets">
+        <button type="button" class="preset-btn" onclick="addPreset('Service Call & Diagnostics', 85, false)">+ Diagnostics $85</button>
+        <button type="button" class="preset-btn" onclick="addPreset('Refrigerator Repair Labor', 120, false)">+ Labor $120</button>
+        <button type="button" class="preset-btn" onclick="addPreset('OEM Replacement Part', 65, true)">+ Part (Taxable)</button>
+      </div>
+      <div id="itemsContainer"></div>
+      <button type="button" class="btn btn-outline" onclick="addItem('', 1, 0, false)" style="margin-top:4px;">+ Add Custom Line Item</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Payment Status</span>
+        <span id="statusBadge" class="badge-due">AMOUNT DUE</span>
+      </div>
+      <div class="status-grid">
+        <button type="button" id="stDue" class="st-btn active-due" onclick="setStatus('DUE')">DUE (Unpaid)</button>
+        <button type="button" id="stSquare" class="st-btn" onclick="setStatus('PAID - Square')">PAID - Square</button>
+        <button type="button" id="stZelle" class="st-btn" onclick="setStatus('PAID - Zelle')">PAID - Zelle</button>
+        <button type="button" id="stCash" class="st-btn" onclick="setStatus('PAID - Cash')">PAID - Cash</button>
+      </div>
+
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+        <a id="squareBtn" href="shortcuts://run-shortcut?name=Square" onclick="handleSquareClick(event)" class="btn btn-dark">
+          Open Square / Pay Card (<span id="sqBtnAmt">$0.00</span>)
+        </a>
+        <button type="button" class="btn btn-zelle" onclick="openZelleQr()">
+          Show Zelle QR (<span id="zlBtnAmt">$0.00</span>)
+        </button>
+        <div id="sqHint" style="font-size:11px;color:var(--muted);text-align:center;">
+          Copies exact amount &amp; opens Square Link (if saved in Settings) or iOS Shortcut "Square".
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="totals-box">
+        <div class="tot-row"><span>Subtotal:</span><span id="subVal">$0.00</span></div>
+        <div class="tot-row"><span>CA Parts Tax (7.85%):</span><span id="taxVal">$0.00</span></div>
+        <div class="tot-grand"><span>Total:</span><span id="totVal">$0.00</span></div>
+        <div class="tot-row" style="margin-top:6px;margin-bottom:0;font-weight:700;color:var(--text);">
+          <span id="balLabel">Balance Due:</span><span id="balVal">$0.00</span>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label>Technician Notes / Warranty</label>
+        <textarea id="invNotes" rows="2" placeholder="90-day warranty on parts and labor." oninput="updateLive()">90-day warranty on parts and labor. Thank you for choosing SureFix Home Services!</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewHistory" class="hidden">
+    <div class="card">
+      <div class="card-title">
+        <span>Saved Invoices</span>
+        <button type="button" onclick="saveCurrentToHistory(true)" style="background:none;border:none;color:var(--accent);font-weight:800;font-size:12px;cursor:pointer;">Save Current</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <div id="viewSettings" class="hidden">
+    <div class="card">
+      <div class="card-title">Business &amp; Payment Settings</div>
+      <div style="margin-bottom:10px;">
+        <label>Your Business Phone</label>
+        <input type="text" id="setBizPhone" value="+1 530-615-9955" oninput="saveSettings()" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>CA Sales Tax Rate (%)</label>
+        <input type="number" step="0.01" id="setTaxRate" value="7.85" oninput="saveSettings()" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Square Payment Link (e.g. https://square.link/u/...)</label>
+        <input type="url" id="setSquareLink" placeholder="https://square.link/u/..." oninput="saveSettings()" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label>Zelle Info / Email or Phone</label>
+        <input type="text" id="setZelleInfo" placeholder="Zelle: +1 530-615-9955" value="Zelle: +1 530-615-9955" oninput="saveSettings()" />
+      </div>
+      <div>
+        <label>Zelle QR Code Image (Optional)</label>
+        <input type="file" accept="image/*" onchange="handleQrUpload(event)" />
+        <img id="qrPreview" class="qr-preview hidden" alt="Zelle QR" />
+        <button type="button" id="clearQrBtn" class="btn btn-outline hidden" onclick="clearQr()" style="margin-top:8px;padding:8px;font-size:13px;">Remove QR Code</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <a id="smsBtn" href="sms:" onclick="saveCurrentToHistory(false)" class="btn btn-primary" style="flex:1;">Send SMS</a>
+  <button type="button" onclick="generateAndOpenPdf()" class="btn btn-success" style="flex:1;">PDF Receipt</button>
+</div>
+
+<script>
+  var items = [];
+  var currentStatus = 'DUE';
+  var historyData = [];
+  var settingsData = {
+    bizPhone: '+1 530-615-9955',
+    taxRate: 7.85,
+    squareLink: '',
+    zelleInfo: 'Zelle: +1 530-615-9955',
+    zelleQr: ''
+  };
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(function() { t.style.display = 'none'; }, 2600);
+  }
+
+  function makeInvNumber() {
+    var d = new Date();
+    var pad = function(n) { return n < 10 ? '0' + n : '' + n; };
+    return 'INV-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes());
+  }
+
+  function todayStr() {
+    var d = new Date();
+    var pad = function(n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function loadStorage() {
+    try {
+      var s = localStorage.getItem('sf_settings_v1');
+      if (s) {
+        var parsed = JSON.parse(s);
+        for (var k in parsed) { settingsData[k] = parsed[k]; }
+      }
+      var h = localStorage.getItem('sf_history_v1');
+      if (h) { historyData = JSON.parse(h); }
+    } catch (e) {}
+
+    document.getElementById('setBizPhone').value = settingsData.bizPhone || '+1 530-615-9955';
+    document.getElementById('setTaxRate').value = settingsData.taxRate || 7.85;
+    document.getElementById('setSquareLink').value = settingsData.squareLink || '';
+    document.getElementById('setZelleInfo').value = settingsData.zelleInfo || '';
+    if (settingsData.zelleQr) {
+      var img = document.getElementById('qrPreview');
+      img.src = settingsData.zelleQr;
+      img.classList.remove('hidden');
+      document.getElementById('clearQrBtn').classList.remove('hidden');
+    }
+    renderHistory();
+  }
+
+  function saveSettings() {
+    settingsData.bizPhone = document.getElementById('setBizPhone').value;
+    settingsData.taxRate = parseFloat(document.getElementById('setTaxRate').value) || 0;
+    settingsData.squareLink = document.getElementById('setSquareLink').value.trim();
+    settingsData.zelleInfo = document.getElementById('setZelleInfo').value;
+    try { localStorage.setItem('sf_settings_v1', JSON.stringify(settingsData)); } catch (e) {}
+    updateLive();
+  }
+
+  function handleQrUpload(ev) {
+    var file = ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      settingsData.zelleQr = e.target.result;
+      var img = document.getElementById('qrPreview');
+      img.src = settingsData.zelleQr;
+      img.classList.remove('hidden');
+      document.getElementById('clearQrBtn').classList.remove('hidden');
+      saveSettings();
+      showToast('Zelle QR Saved');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearQr() {
+    settingsData.zelleQr = '';
+    var img = document.getElementById('qrPreview');
+    img.src = '';
+    img.classList.add('hidden');
+    document.getElementById('clearQrBtn').classList.add('hidden');
+    saveSettings();
+    showToast('Zelle QR Removed');
+  }
+
+  function openZelleQr() {
+    var c = calcTotals();
+    document.getElementById('zelleModalAmt').textContent = '$' + c.total.toFixed(2);
+    document.getElementById('zelleModalInfo').textContent = settingsData.zelleInfo || '';
+    var img = document.getElementById('zelleModalImg');
+    var empty = document.getElementById('zelleModalEmpty');
+    if (settingsData.zelleQr) {
+      img.src = settingsData.zelleQr;
+      img.classList.remove('hidden');
+      empty.classList.add('hidden');
+    } else {
+      img.classList.add('hidden');
+      empty.classList.remove('hidden');
+    }
+    document.getElementById('zelleModal').classList.remove('hidden');
+  }
+
+  function closeZelleQr() {
+    document.getElementById('zelleModal').classList.add('hidden');
+  }
+
+  function switchTab(tab) {
+    document.getElementById('viewInvoice').classList.toggle('hidden', tab !== 'invoice');
+    document.getElementById('viewHistory').classList.toggle('hidden', tab !== 'history');
+    document.getElementById('viewSettings').classList.toggle('hidden', tab !== 'settings');
+    document.getElementById('tabInvBtn').classList.toggle('active', tab === 'invoice');
+    document.getElementById('tabHistBtn').classList.toggle('active', tab === 'history');
+    document.getElementById('tabSetBtn').classList.toggle('active', tab === 'settings');
+  }
+
+  function addItem(desc, qty, price, taxable) {
+    items.push({ desc: desc, qty: qty, price: price, taxable: taxable });
+    renderItems();
+    updateLive();
+  }
+
+  function addPreset(desc, price, taxable) {
+    addItem(desc, 1, price, taxable);
+  }
+
+  function removeItem(idx) {
+    items.splice(idx, 1);
+    renderItems();
+    updateLive();
+  }
+
+  function updateItemField(idx, field, val) {
+    if (field === 'qty' || field === 'price') {
+      items[idx][field] = parseFloat(val) || 0;
+    } else {
+      items[idx][field] = val;
+    }
+    updateLive();
+  }
+
+  function renderItems() {
+    var box = document.getElementById('itemsContainer');
+    box.innerHTML = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var div = document.createElement('div');
+      div.className = 'line-item';
+      div.innerHTML =
+        '<div class="line-item-top">' +
+          '<input type="text" placeholder="Service or Part Name" value="' + escHtml(it.desc) + '" oninput="updateItemField(' + i + ', \'desc\', this.value)" />' +
+          '<button type="button" class="del-btn" onclick="removeItem(' + i + ')">X</button>' +
+        '</div>' +
+        '<div class="line-item-bottom">' +
+          '<div style="width:70px;"><input type="number" min="1" step="1" value="' + it.qty + '" oninput="updateItemField(' + i + ', \'qty\', this.value)" /></div>' +
+          '<div style="flex:1;"><input type="number" min="0" step="0.01" placeholder="Price $" value="' + (it.price || '') + '" oninput="updateItemField(' + i + ', \'price\', this.value)" /></div>' +
+          '<label class="tax-check"><input type="checkbox" ' + (it.taxable ? 'checked' : '') + ' onchange="updateItemField(' + i + ', \'taxable\', this.checked)" /> Taxable</label>' +
+        '</div>';
+      box.appendChild(div);
+    }
+  }
+
+  function escHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function setStatus(st) {
+    currentStatus = st;
+    document.getElementById('stDue').className = 'st-btn' + (st === 'DUE' ? ' active-due' : '');
+    document.getElementById('stSquare').className = 'st-btn' + (st === 'PAID - Square' ? ' active-paid' : '');
+    document.getElementById('stZelle').className = 'st-btn' + (st === 'PAID - Zelle' ? ' active-paid' : '');
+    document.getElementById('stCash').className = 'st-btn' + (st === 'PAID - Cash' ? ' active-paid' : '');
+
+    var badge = document.getElementById('statusBadge');
+    if (st === 'DUE') {
+      badge.textContent = 'AMOUNT DUE';
+      badge.className = 'badge-due';
+    } else {
+      badge.textContent = st.toUpperCase();
+      badge.className = 'badge-paid';
+    }
+    updateLive();
+  }
+
+  function calcTotals() {
+    var sub = 0;
+    var taxableSub = 0;
+    for (var i = 0; i < items.length; i++) {
+      var line = (items[i].qty || 0) * (items[i].price || 0);
+      sub += line;
+      if (items[i].taxable) taxableSub += line;
+    }
+    var rate = (parseFloat(settingsData.taxRate) || 0) / 100;
+    var tax = taxableSub * rate;
+    var total = sub + tax;
+    var isPaid = currentStatus !== 'DUE';
+    var bal = isPaid ? 0 : total;
+    return { sub: sub, tax: tax, total: total, bal: bal, isPaid: isPaid };
+  }
+
+  function updateLive() {
+    var c = calcTotals();
+    document.getElementById('subVal').textContent = '$' + c.sub.toFixed(2);
+    document.getElementById('taxVal').textContent = '$' + c.tax.toFixed(2);
+    document.getElementById('totVal').textContent = '$' + c.total.toFixed(2);
+    document.getElementById('balVal').textContent = '$' + c.bal.toFixed(2);
+    document.getElementById('balLabel').textContent = c.isPaid ? 'Balance Due (PAID):' : 'Balance Due:';
+    document.getElementById('sqBtnAmt').textContent = '$' + c.total.toFixed(2);
+    document.getElementById('zlBtnAmt').textContent = '$' + c.total.toFixed(2);
+
+    var sqBtn = document.getElementById('squareBtn');
+    if (settingsData.squareLink && settingsData.squareLink.indexOf('http') === 0) {
+      sqBtn.href = settingsData.squareLink;
+      sqBtn.target = '_blank';
+      document.getElementById('sqHint').textContent = 'Opens your saved Square Payment Link in a new tab.';
+    } else {
+      sqBtn.href = 'shortcuts://run-shortcut?name=Square';
+      sqBtn.removeAttribute('target');
+      document.getElementById('sqHint').textContent = 'Copies $' + c.total.toFixed(2) + ' & opens iOS Shortcut named "Square".';
+    }
+
+    var phone = (document.getElementById('custPhone').value || '').replace(/[^0-9+]/g, '');
+    var cust = document.getElementById('custName').value.trim();
+    var invNo = document.getElementById('invNumber').value.trim();
+    var model = (document.getElementById('applianceModel').value || '').trim();
+    var lines = [];
+    lines.push('SureFix Home Services (' + (settingsData.bizPhone || '+1 530-615-9955') + ')');
+    lines.push((cust ? 'Hi ' + cust + ', h' : 'H') + 'ere is your ' + (c.isPaid ? 'Receipt' : 'Invoice') + ' ' + invNo + ':');
+    if (model) lines.push('Appliance: ' + model);
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].desc || items[i].price) {
+        var lt = (items[i].qty * items[i].price).toFixed(2);
+        lines.push('- ' + (items[i].desc || 'Service') + ' (x' + items[i].qty + '): $' + lt);
+      }
+    }
+    if (c.tax > 0) lines.push('CA Tax: $' + c.tax.toFixed(2));
+    lines.push('Total: $' + c.total.toFixed(2));
+    lines.push('Status: ' + (c.isPaid ? currentStatus : 'DUE ($' + c.bal.toFixed(2) + ')'));
+    if (!c.isPaid) {
+      if (settingsData.squareLink) lines.push('Pay by Card: ' + settingsData.squareLink);
+      if (settingsData.zelleInfo) lines.push(settingsData.zelleInfo);
+    }
+    lines.push('Thank you!');
+
+    var bodyEnc = encodeURIComponent(lines.join('\n'));
+    document.getElementById('smsBtn').href = 'sms:' + phone + '?&body=' + bodyEnc;
+  }
+
+  function copyTextIOS(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, 99999);
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
+  function handleSquareClick(e) {
+    var c = calcTotals();
+    var amt = c.total.toFixed(2);
+    copyTextIOS(amt);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(amt).catch(function() {});
+    }
+    showToast('Copied $' + amt + ' to clipboard');
+    saveCurrentToHistory(false);
+
+    var href = document.getElementById('squareBtn').href;
+    if (href && href.indexOf('shortcuts://') === 0) {
+      if (e) e.preventDefault();
+      setTimeout(function() {
+        window.location.href = href;
+      }, 250);
+    }
+  }
+
+  function newInvoice() {
+    document.getElementById('invNumber').value = makeInvNumber();
+    document.getElementById('invDate').value = todayStr();
+    document.getElementById('custName').value = '';
+    document.getElementById('custPhone').value = '';
+    document.getElementById('custAddress').value = '';
+    document.getElementById('applianceModel').value = '';
+    items = [{ desc: 'Service Call & Diagnostics', qty: 1, price: 85, taxable: false }];
+    setStatus('DUE');
+    renderItems();
+    updateLive();
+    showToast('New Invoice Ready');
+  }
+
+  function saveCurrentToHistory(notify) {
+    var c = calcTotals();
+    var rec = {
+      id: document.getElementById('invNumber').value || makeInvNumber(),
+      date: document.getElementById('invDate').value || todayStr(),
+      custName: document.getElementById('custName').value || 'Customer',
+      custPhone: document.getElementById('custPhone').value || '',
+      custAddress: document.getElementById('custAddress').value || '',
+      applianceModel: document.getElementById('applianceModel').value || '',
+      notes: document.getElementById('invNotes').value || '',
+      status: currentStatus,
+      items: JSON.parse(JSON.stringify(items)),
+      total: c.total
+    };
+    var found = -1;
+    for (var i = 0; i < historyData.length; i++) {
+      if (historyData[i].id === rec.id) { found = i; break; }
+    }
+    if (found >= 0) historyData[found] = rec;
+    else historyData.unshift(rec);
+    try { localStorage.setItem('sf_history_v1', JSON.stringify(historyData)); } catch (e) {}
+    renderHistory();
+    if (notify) showToast('Saved to History');
+  }
+
+  function renderHistory() {
+    document.getElementById('histCount').textContent = historyData.length;
+    var box = document.getElementById('historyList');
+    if (!historyData.length) {
+      box.innerHTML = '<div style="color:var(--muted);font-size:13px;">No saved invoices yet.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    for (var i = 0; i < historyData.length; i++) {
+      var h = historyData[i];
+      var isPaid = h.status !== 'DUE';
+      var div = document.createElement('div');
+      div.className = 'hist-item';
+      div.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<strong>' + escHtml(h.id) + ' | ' + escHtml(h.custName) + '</strong>' +
+          '<span class="' + (isPaid ? 'badge-paid' : 'badge-due') + '">' + escHtml(h.status) + '</span>' +
+        '</div>' +
+        '<div style="font-size:13px;color:var(--muted);margin:4px 0;">' + escHtml(h.date) + ' | Total: $' + (h.total || 0).toFixed(2) + '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:6px;">' +
+          '<button type="button" class="preset-btn" onclick="loadFromHistory(' + i + ')">Open / Edit</button>' +
+          '<button type="button" class="preset-btn" style="background:#fee2e2;color:#dc2626;border-color:#fecaca;" onclick="deleteHistory(' + i + ')">Delete</button>' +
+        '</div>';
+      box.appendChild(div);
+    }
+  }
+
+  function loadFromHistory(idx) {
+    var h = historyData[idx];
+    if (!h) return;
+    document.getElementById('invNumber').value = h.id;
+    document.getElementById('invDate').value = h.date;
+    document.getElementById('custName').value = h.custName;
+    document.getElementById('custPhone').value = h.custPhone;
+    document.getElementById('custAddress').value = h.custAddress;
+    document.getElementById('applianceModel').value = h.applianceModel || '';
+    document.getElementById('invNotes').value = h.notes || '';
+    items = JSON.parse(JSON.stringify(h.items || []));
+    setStatus(h.status || 'DUE');
+    renderItems();
+    updateLive();
+    switchTab('invoice');
+    showToast('Loaded ' + h.id);
+  }
+
+  function deleteHistory(idx) {
+    historyData.splice(idx, 1);
+    try { localStorage.setItem('sf_history_v1', JSON.stringify(historyData)); } catch (e) {}
+    renderHistory();
+  }
+
+  function pdfEsc(str) {
+    return String(str || '').replace(/[^\x20-\x7E]/g, ' ').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  }
+
+  function generateAndOpenPdf() {
+    saveCurrentToHistory(false);
+    var c = calcTotals();
+    var invNo = document.getElementById('invNumber').value || makeInvNumber();
+    var invDate = document.getElementById('invDate').value || todayStr();
+    var cust = document.getElementById('custName').value || 'Valued Customer';
+    var phone = document.getElementById('custPhone').value || '';
+    var addr = document.getElementById('custAddress').value || '';
+    var model = document.getElementById('applianceModel').value || '';
+    var notes = document.getElementById('invNotes').value || '';
+
+    var ops = [];
+    ops.push('0.06 0.09 0.16 rg 40 710 532 52 re f');
+    ops.push('1 1 1 rg BT /F2 18 Tf 54 740 Td (SureFix Home Services) Tj ET');
+    ops.push('0.8 0.85 0.9 rg BT /F1 10 Tf 54 723 Td (Appliance Repair | Northern California | ' + pdfEsc(settingsData.bizPhone) + ') Tj ET');
+    ops.push('1 1 1 rg BT /F2 14 Tf 430 735 Td (' + pdfEsc(c.isPaid ? 'RECEIPT' : 'INVOICE') + ') Tj ET');
+
+    ops.push('0.1 0.1 0.1 rg BT /F2 11 Tf 45 685 Td (Invoice #: ' + pdfEsc(invNo) + ') Tj ET');
+    ops.push('BT /F1 11 Tf 45 669 Td (Date: ' + pdfEsc(invDate) + ') Tj ET');
+    ops.push('BT /F2 11 Tf 330 685 Td (Bill To: ' + pdfEsc(cust) + ') Tj ET');
+    if (phone) ops.push('BT /F1 10 Tf 330 669 Td (Phone: ' + pdfEsc(phone) + ') Tj ET');
+    if (addr) ops.push('BT /F1 10 Tf 330 654 Td (' + pdfEsc(addr.substring(0, 45)) + ') Tj ET');
+    if (model) ops.push('BT /F1 10 Tf 330 639 Td (Appliance: ' + pdfEsc(model.substring(0, 38)) + ') Tj ET');
+
+    ops.push('0.93 0.95 0.97 rg 40 615 532 22 re f');
+    ops.push('0.1 0.1 0.1 rg BT /F2 10 Tf 48 622 Td (Description) Tj 340 0 Td (Qty) Tj 70 0 Td (Price) Tj 80 0 Td (Amount) Tj ET');
+
+    var y = 595;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var amt = ((it.qty || 0) * (it.price || 0)).toFixed(2);
+      var label = (it.desc || 'Service') + (it.taxable ? ' [Tax]' : '');
+      ops.push('BT /F1 10 Tf 48 ' + y + ' Td (' + pdfEsc(label.substring(0, 52)) + ') Tj ET');
+      ops.push('BT /F1 10 Tf 388 ' + y + ' Td (' + pdfEsc(it.qty) + ') Tj ET');
+      ops.push('BT /F1 10 Tf 458 ' + y + ' Td ($' + pdfEsc((it.price || 0).toFixed(2)) + ') Tj ET');
+      ops.push('BT /F1 10 Tf 530 ' + y + ' Td ($' + pdfEsc(amt) + ') Tj ET');
+      y -= 20;
+    }
+
+    y -= 8;
+    ops.push('0.8 0.8 0.8 RG 1 w 40 ' + y + ' m 572 ' + y + ' l S');
+    y -= 24;
+
+    ops.push('BT /F1 11 Tf 390 ' + y + ' Td (Subtotal:) Tj 130 0 Td ($' + c.sub.toFixed(2) + ') Tj ET');
+    y -= 18;
+    ops.push('BT /F1 11 Tf 390 ' + y + ' Td (CA Tax (' + settingsData.taxRate + '%):) Tj 130 0 Td ($' + c.tax.toFixed(2) + ') Tj ET');
+    y -= 22;
+    ops.push('BT /F2 13 Tf 390 ' + y + ' Td (Total:) Tj 130 0 Td ($' + c.total.toFixed(2) + ') Tj ET');
+    y -= 22;
+    ops.push('BT /F2 12 Tf 390 ' + y + ' Td (' + (c.isPaid ? 'Balance Due:' : 'AMOUNT DUE:') + ') Tj 130 0 Td ($' + c.bal.toFixed(2) + ') Tj ET');
+
+    y -= 35;
+    if (c.isPaid) {
+      ops.push('0.08 0.5 0.24 rg BT /F2 14 Tf 45 ' + y + ' Td (STATUS: ' + pdfEsc(currentStatus.toUpperCase()) + ' - PAID IN FULL) Tj ET');
+    } else {
+      ops.push('0.75 0.35 0.05 rg BT /F2 13 Tf 45 ' + y + ' Td (STATUS: UNPAID - BALANCE DUE $' + c.bal.toFixed(2) + ') Tj ET');
+      y -= 18;
+      ops.push('0.1 0.1 0.1 rg BT /F1 10 Tf 45 ' + y + ' Td (' + pdfEsc(settingsData.zelleInfo) + ') Tj ET');
+      if (settingsData.squareLink) {
+        y -= 16;
+        ops.push('BT /F1 10 Tf 45 ' + y + ' Td (Card Payment: ' + pdfEsc(settingsData.squareLink) + ') Tj ET');
+      }
+    }
+
+    if (notes) {
+      y -= 30;
+      ops.push('0.35 0.35 0.35 rg BT /F1 9 Tf 45 ' + y + ' Td (Notes: ' + pdfEsc(notes.substring(0, 90)) + ') Tj ET');
+    }
+
+    var stream = ops.join('\n');
+    var objs = [
+      '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+      '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+      '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj',
+      '4 0 obj << /Length ' + stream.length + ' >> stream\n' + stream + '\nendstream endobj',
+      '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
+      '6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj'
+    ];
+
+    var pdf = '%PDF-1.4\n';
+    var offsets = [0];
+    for (var j = 0; j < objs.length; j++) {
+      offsets.push(pdf.length);
+      pdf += objs[j] + '\n';
+    }
+    var xrefStart = pdf.length;
+    pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+    for (var k = 1; k < offsets.length; k++) {
+      var offStr = String(offsets[k]);
+      while (offStr.length < 10) offStr = '0' + offStr;
+      pdf += offStr + ' 00000 n \n';
+    }
+    pdf += 'trailer << /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xrefStart + '\n%%EOF';
+
+    var blob = new Blob([pdf], { type: 'application/pdf' });
+    var fileName = invNo + '.pdf';
+
+    try {
+      var file = new File([blob], fileName, { type: 'application/pdf' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({
+          files: [file],
+          title: fileName,
+          text: 'Invoice ' + invNo + ' from SureFix Home Services'
+        }).catch(function() {});
+        return;
+      }
+    } catch (e) {}
+
+    var url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+  }
+
+  (function init() {
+    loadStorage();
+    document.getElementById('invNumber').value = makeInvNumber();
+    document.getElementById('invDate').value = todayStr();
+    items = [{ desc: 'Service Call & Diagnostics', qty: 1, price: 85, taxable: false }];
+    renderItems();
+    updateLive();
+    var pill = document.getElementById('sysStatus');
+    pill.textContent = 'Ready [OK]';
+    pill.classList.add('ready');
+  })();
+</script>
+</body>
+</html>
